@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-board-line;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-board text-ink font-body antialiased;
+  }
+
+  ::selection {
+    @apply bg-signal-cyan/25 text-ink;
+  }
+
+  /* Visible keyboard focus everywhere — never removed, only restyled */
+  :focus-visible {
+    outline: 2px solid theme("colors.signal.cyan");
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* Faint schematic grid used behind hero + section backdrops */
+  .bg-schematic {
+    background-image: theme("backgroundImage.grid-fine");
+    background-size: theme("backgroundSize.grid-fine");
+    background-position: center;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+  }
+
+  /* Persistent full-page backdrop — the same grid + glow treatment that used
+     to live only behind the Hero, now fixed to the viewport so it carries
+     the whole way down the page no matter how tall it gets. */
+  .field-grid {
+    background-image: theme("backgroundImage.grid-fine");
+    background-size: theme("backgroundSize.grid-fine");
+    background-position: center;
+    opacity: 0.55;
+    -webkit-mask-image: radial-gradient(ellipse 95% 85% at 50% 0%, black 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 95% 85% at 50% 0%, black 30%, transparent 100%);
+  }
+
+  .field-glow {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(90px);
+    opacity: 0.32;
+    animation: field-drift 22s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  /* Glassmorphism panel — the one card treatment used everywhere for consistency */
+  .panel {
+    @apply relative rounded-xl border border-board-line/80 bg-board-surface/60 backdrop-blur-md;
+  }
+
+  .panel-hover {
+    @apply transition-colors duration-300 hover:border-signal-cyan/40 hover:bg-board-raised/70;
+    transition-property: color, background-color, border-color, box-shadow;
+  }
+  .panel-hover:hover {
+    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.1), 0 0 30px -8px rgba(34, 211, 238, 0.4);
+  }
+
+  /* Section eyebrow rendered as a component designator, e.g. "U3 — PROJECTS" */
+  .eyebrow {
+    @apply font-mono text-xs tracking-[0.2em] text-signal-cyan/80 uppercase;
+    text-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+  }
+
+  /* The left-margin "signal trace" that runs the length of the page,
+     connecting each section like a net on a schematic. Declared once,
+     the vertical line itself is rendered by .trace-rail in layout. */
+  .trace-node {
+    @apply relative;
+  }
+  .trace-node::before {
+    content: "";
+    @apply absolute -left-[29px] top-2 hidden h-2.5 w-2.5 rounded-full bg-signal-cyan shadow-[0_0_10px_2px_rgba(34,211,238,0.55)] md:block;
+  }
+
+  /* Reusable neon text-glow accents — used sparingly on numerals/labels */
+  .neon-cyan {
+    text-shadow: 0 0 10px rgba(34, 211, 238, 0.6), 0 0 26px rgba(34, 211, 238, 0.3);
+  }
+  .neon-purple {
+    text-shadow: 0 0 10px rgba(167, 139, 250, 0.6), 0 0 26px rgba(167, 139, 250, 0.3);
+  }
+  .neon-amber {
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.6), 0 0 26px rgba(251, 191, 36, 0.3);
+  }
+
+  /* Hide scrollbar on the manual drag row used by ExpandCardRow, while
+     keeping the element natively scrollable (mouse-drag / touch / arrow
+     buttons all still work — only the visible track is hidden). */
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Stacked "slice" cards — used by Experience. Each entry pins at the same
+     viewport offset and the next one slides up to cover it, like a deck of
+     datasheet pages being fanned through as you scroll. */
+  .slice-card {
+    box-shadow: 0 18px 45px -22px rgba(0, 0, 0, 0.65);
+  }
+}
+
+@keyframes field-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(3%, -4%) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-glow {
+    animation: none !important;
+  }
+}
